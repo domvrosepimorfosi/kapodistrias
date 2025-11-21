@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <title>Φάκελος Υπόθεσης – Ιωάννης Καποδίστριας (Forensics)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card-bg: #ffffff;
+      --accent: #7b1fa2;
+      --accent-soft: #e1bee7;
+      --accent-alt: #c62828;
+      --text-main: #222222;
+      --text-muted: #555555;
+      --border: #dddddd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--accent), #512da8);
+      color: #ffffff;
+      padding: 1.4rem 1rem 1.6rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    header .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 0.4rem auto 0;
+      font-size: 0.98rem;
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .logo {
+      height: 70px; /* 20% μεγαλύτερο από πριν */
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 1.4rem auto 2.4rem;
+      padding: 0 1rem 2rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.06);
+      padding: 1.3rem 1.1rem 1.3rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(123, 31, 162, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      margin-bottom: 0.6rem;
+      color: #4a148c;
+    }
+
+    .card h3 {
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+      color: #4527a0;
+    }
+
+    .card p {
+      margin: 0.35rem 0;
+      font-size: 0.96rem;
+      text-align: justify;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #d1c4e9;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot.active {
+      width: 26px;
+      background: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(123, 31, 162, 0.35);
+      transition: background 0.2s ease, transform 0.1s ease,
+        box-shadow 0.1s ease;
+    }
+
+    button.secondary {
+      background: #eeeeee;
+      color: #333333;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    button.small {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(123, 31, 162, 0.35);
+    }
+
+    button.secondary:hover {
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      margin: 0.25rem 0 0.4rem;
+      min-height: 80px;
+      resize: vertical;
+      text-align: justify;
+    }
+
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(123, 31, 162, 0.12);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-top: 0.4rem;
+    }
+
+    select {
+      margin-top: 0.2rem;
+      width: 100%;
+      padding: 0.35rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fafafa;
+    }
+
+    .section-note {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .sources-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+      margin-top: 0.6rem;
+    }
+
+    .source-card {
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      padding: 0.7rem 0.8rem;
+      background: #faf8ff;
+    }
+
+    .source-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      font-size: 1rem;
+      color: #5e35b1;
+    }
+
+    .source-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .source-text {
+      font-size: 0.95rem;
+      margin: 0.35rem 0;
+      text-align: justify;
+    }
+
+    .source-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 0.4rem;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .two-column {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    footer {
+      padding: 0.8rem 1rem 1.4rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    #print-summary {
+      display: none;
+      max-width: 800px;
+      margin: 1rem auto;
+      padding: 1rem;
+      font-family: "Times New Roman", Georgia, serif;
+      color: #000000;
+    }
+
+    #print-summary h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    #print-summary h2 {
+      font-size: 1.2rem;
+      margin-top: 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    #print-summary h3 {
+      font-size: 1rem;
+      margin-top: 0.6rem;
+      margin-bottom: 0.2rem;
+    }
+
+    #print-summary p {
+      margin: 0.2rem 0;
+      text-align: justify;
+      font-size: 0.95rem;
+    }
+
+    #print-summary ul {
+      margin: 0.25rem 0 0.35rem 1.1rem;
+      padding: 0;
+      font-size: 0.95rem;
+    }
+
+    #print-summary li {
+      margin: 0.1rem 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      header,
+      main,
+      footer,
+      .no-print {
+        display: none !important;
+      }
+      #print-summary {
+        display: block !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.25rem;
+      }
+      .card {
+        padding: 1.05rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <img src="greek logo.png" alt="Λογότυπο" class="logo">
+    <h1>Φάκελος Υπόθεσης – Ιωάννης Καποδίστριας</h1>
+  </div>
+  <p>
+    Ενότητα 17 Ιστορίας Γ’ Γυμνασίου: Από την άφιξη του Καποδίστρια στο Ναύπλιο (1828) μέχρι τη δολοφονία του (1831). 
+<p>A case for Forensics.<p>
+  </p>
+</header>
+
+<main>
+  <div id="stepIndicator" class="step-indicator"></div>
+
+  <!-- Βήμα 1 – Εισαγωγή και αρχική εικόνα -->
+  <section class="card step active">
+    <h2>Βήμα 1: Εισαγωγή στον «φάκελο»</h2>
+    <p>
+      Σε αυτό το εργαλείο θα δουλέψουμε σαν ερευνητές/τριες σε
+      <strong>φάκελο υπόθεσης</strong>:
+      <em>«Ιωάννης Καποδίστριας – σωτήρας ή αυταρχικός κυβερνήτης;»</em>
+    </p>
+    <p>
+      Θα αξιοποιήσουμε:
+      το κείμενο της ενότητας, τις ιστορικές πηγές και τις δικές μας σημειώσεις,
+      για να φτιάξουμε έναν τεκμηριωμένο φάκελο κατηγορίας, υπεράσπισης
+      και τελικό πόρισμα.
+    </p>
+
+    <label for="initial-notes">Τι γνωρίζω ήδη / ποια είναι η πρώτη μου εικόνα για τον Καποδίστρια;</label>
+    <textarea id="initial-notes"
+      placeholder="Σημείωσε εδώ σύντομα όσα ξέρεις ή νομίζεις ότι ξέρεις για τον Καποδίστρια, πριν ανοίξουμε τον φάκελο (π.χ. από πού τον ξέρεις, μία λέξη-χαρακτηρισμό κτλ.)."></textarea>
+
+    <p class="section-note">
+      Οι σημειώσεις αυτές θα εμφανιστούν στην εκτύπωση του φακέλου,
+      για να φανεί πώς άλλαξε (ή όχι) η εικόνα σου μετά τη δουλειά με τις πηγές.
+    </p>
+
+    <div class="btn-row no-print">
+      <span></span>
+      <button type="button" data-next>Επόμενο βήμα ➜</button>
+    </div>
+  </section>
+
+  <!-- Βήμα 2 – Χρονολόγιο & προβλήματα -->
+  <section class="card step">
+    <h2>Βήμα 2: Χρονολόγιο &amp; βασικά προβλήματα</h2>
+    <p>
+      Με βάση το κείμενο της ενότητας, καταγράψτε με δικά σας λόγια:
+    </p>
+    <ul>
+      <li>τα βασικά γεγονότα από το 1828 έως το 1831,</li>
+      <li>τα σημαντικότερα προβλήματα που είχε να αντιμετωπίσει η χώρα.</li>
+    </ul>
+
+    <label for="timeline-notes">Σύντομο χρονολόγιο (γεγονότα–σταθμοί 1828–1831)</label>
+    <textarea id="timeline-notes"
+      placeholder="Παράδειγμα: 1828 – άφιξη στο Ναύπλιο, ανάληψη καθηκόντων· βασικά μέτρα στα πρώτα χρόνια κ.λπ."></textarea>
+
+    <label for="problems-notes">Βασικά προβλήματα της Ελλάδας όταν ανέλαβε ο Καποδίστριας</label>
+    <textarea id="problems-notes"
+      placeholder="Συνοψίστε τα σημαντικότερα προβλήματα (οικονομικά, πολιτικά, κοινωνικά, διοικητικά)."></textarea>
+
+    <div class="btn-row no-print">
+      <button class="secondary" type="button" data-prev>⟵ Προηγούμενο</button>
+      <button type="button" data-next>Πηγές &amp; μαρτυρίες ➜</button>
+    </div>
+  </section>
+
+  <!-- Βήμα 3 – Πηγές / μαρτυρίες (ενσωματωμένο κείμενο) -->
+  <section class="card step">
+    <h2>Βήμα 3: «Ο Καποδίστριας μέσα απ’ τις πηγές»</h2>
+    <p>
+      Διαβάστε προσεκτικά τις παρακάτω πηγές για τον Καποδίστρια
+      (από το συνοδευτικό υλικό <em>«Ο Καποδίστριας μέσα απ’ τις Πηγές»</em>
+      και τις δύο πηγές του σχολικού βιβλίου) και σημειώστε:
+    </p>
+    <ul>
+      <li>πώς παρουσιάζει κάθε συγγραφέας τον Καποδίστρια,</li>
+      <li>αν η στάση του είναι μάλλον <em>υπέρ</em>, <em>κατά</em> ή <em>μεικτή</em>,</li>
+      <li>ποιες λέξεις/φράσεις σας φαίνονται πιο χαρακτηριστικές.</li>
+    </ul>
+
+    <p class="muted">
+      Τα κείμενα ακολουθούν ακριβώς όπως υπάρχουν στο φύλλο
+      «Ο Καποδίστριας μέσα απ’ τις Πηγές» και στο σχολικό βιβλίο της Γ’ Γυμνασίου.
+    </p>
+
+    <div class="sources-grid">
+
+      <!-- Πηγή 1 – Κασομούλης -->
+      <article class="source-card">
+        <h3>Πηγή 1 – Υποδοχή στο Ναύπλιο (Νικόλαος Κασομούλης)</h3>
+        <p class="source-text">
+          Ο Ιωάννης Καποδίστριας έφτασε στο Ναύπλιο στις 8 Ιανουαρίου 1828 όπου το υποδέχτηκαν με μεγάλη χαρά. Στις 12 Ιανουαρίου 1828 έφτασε στην Αίγινα. Ας δούμε πώς περιγράφει ο ιστορικός Νικόλαος Κασομούλης τις αντιδράσεις.
+        </p>
+        <p class="source-text">
+          Όταν κατέβηκε [ο Ιωάννης Καποδίστριας] να μπει στη βάρκα [...] οι φωνές, τα «ουρά-ουρά-ουρά» [= ζήτω] και οι ζητωκραυγές, ενωμένα με τη βροντή από τα πυροβόλα, έκαναν το λαό να ανατριχιάζει [...] από τη χαρά του. Οι άνθρωποι έσπρωχναν ο ένας τον άλλο ποιος θα βγει πιο μπροστά να τον δει πρώτος. Μόλις πάτησε στο έδαφος, όλες οι καρδιές ταράχτηκαν από συγκίνηση. Είδα πολλούς να κλαίνε από χαρά, ευχαριστώντας το Θεό για τον άνθρωπο που μας έστειλε.
+        </p>
+        <p class="source-meta">
+          Νικόλαος Κασομούλης, <em>Ενθυμήματα στρατιωτικά</em>, μέσα 19ου αιώνα – Απόδοση στη σύγχρονη γλώσσα
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 1 – Ν. Κασομούλης">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source1-notes">Σημειώσεις για την Πηγή 1</label>
+        <textarea id="source1-notes" class="source-notes"
+          data-source-title="Πηγή 1 – Νικόλαος Κασομούλης"
+          placeholder="Γράψτε λέξεις-κλειδιά, χαρακτηριστικές φράσεις, τι εικόνα δίνει για τον Καποδίστρια."></textarea>
+      </article>
+
+      <!-- Πηγή 2 – Θεόφιλος Καΐρης -->
+      <article class="source-card">
+        <h3>Πηγή 2 – Λόγος υποδοχής (Θεόφιλος Καΐρης)</h3>
+        <p class="source-text">
+          Το λόγο στην υποδοχή του Καποδίστρια τον εκφώνησε ο φιλόσοφος, πολιτικός και κληρικός Θεόφιλος Καΐρης (1784-1853). Ανάμεσα στ’ άλλα διαβάζουμε:
+        </p>
+        <p class="source-text">
+          Αν [...] κατορθώσεις να σταματήσεις τις διχόνοιες, να διαλύσεις τις φατρίες, να κάνεις σεβαστούς [...] τους νόμους, να είναι ασφαλής για τον καθένα η ζωή, η τιμή, η ιδιοκτησία του, αν κάνεις τον κόσμο να πιστέψει στην ομόνοια, στη συμφωνία, στην αγάπη για την πατρίδα, αν οδηγήσεις τους πολίτες της [= της πατρίδας] στην αληθινή δόξα, αν την κάνεις ευτυχισμένη γιατί στο εσωτερικό της υπάρχουν δίκαιοι νόμοι και γιατί ο στρατός της θριαμβεύει ενάντια στον [...] εχθρό της και [αν φροντίσεις] να είναι σταθερή και ακλόνητη η ανεξαρτησία της [...], πόσο δοξασμένος θα είσαι τότε!
+        </p>
+        <p class="source-meta">
+          Λόγος του Θεόφιλου Καΐρη κατά την τελετή υποδοχής του Καποδίστρια, 12 Ιανουαρίου 1828 – Απόδοση στη σύγχρονη γλώσσα
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 2 – Θ. Καΐρης">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source2-notes">Σημειώσεις για την Πηγή 2</label>
+        <textarea id="source2-notes" class="source-notes"
+          data-source-title="Πηγή 2 – Θεόφιλος Καΐρης"
+          placeholder="Τι ζητά από τον Καποδίστρια; Ποια προσδοκία εκφράζει; Πώς τον παρουσιάζει;"></textarea>
+      </article>
+
+      <!-- Πηγή 3 – Νικόλαος Δραγούμης / Νικόλαος Πολίτης -->
+      <article class="source-card">
+        <h3>Πηγή 3 – Ο εργατικός κυβερνήτης (Νικόλαος Δραγούμης / Νικόλαος Πολίτης)</h3>
+        <p class="source-text">
+          Στα παρακάτω αποσπάσματα διαβάζουμε δύο διαφορετικές απόψεις για το πώς κυβέρνησε ο Ιωάννης Καποδίστριας. Το πρώτο γράφτηκε από το Νικόλαο Δραγούμη (1809-1879), που εργαζόταν ως γραμματέας στο Γραφείο του Ιωάννη Καποδίστρια.
+        </p>
+        <p class="source-text">
+          Εκείνος [ο Ιωάννης Καποδίστριας] [...] ήταν πολύ δραστήριος. Έτσι, μέσα σε είκοσι μέρες (από την άφιξή του) [...], πήρε μέτρα για τη ναυτιλία [...], επειδή είχε αυξηθεί η πειρατεία, ίδρυσε χρηματιστική τράπεζα, διαίρεσε το στρατό σε χιλιαρχίες, έφτιαξε μια επιτροπή από ανώτερους κληρικούς για να ρυθμίσουν τα σχετικά με την Εκκλησία, [...] και για να βοηθήσει τους φτωχούς, αφού δεν υπήρχαν αρκετά τρόφιμα, φρόντισε να καλλιεργηθούν πατάτες, για πρώτη φορά στην Ανατολή. Και νοιαζόταν μόνος του για όλα, κοπιάζοντας νύχτα μέρα.
+        </p>
+        <p class="source-meta">
+          Νικόλαος Πολίτης, <em>Ιστορικές αναμνήσεις</em>, έτος 1874 – Απόδοση στη σύγχρονη γλώσσα
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 3 – Ν. Δραγούμης / Ν. Πολίτης">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source3-notes">Σημειώσεις για την Πηγή 3</label>
+        <textarea id="source3-notes" class="source-notes"
+          data-source-title="Πηγή 3 – Νικόλαος Δραγούμης / Νικόλαος Πολίτης"
+          placeholder="Ποιες αρετές τονίζει; Πώς περιγράφει τον τρόπο δουλειάς του;"></textarea>
+      </article>
+
+      <!-- Πηγή 4 – Έγγραφο Υδραίων -->
+      <article class="source-card">
+        <h3>Πηγή 4 – Διαμαρτυρία της Ύδρας για τον «δεσποτισμό»</h3>
+        <p class="source-text">
+          Το δεύτερο απόσπασμα προέρχεται από έγγραφο που έστειλαν οι Υδραίοι στον Ιωάννη Καποδίστρια για να διαμαρτυρηθούν για τον τρόπο με τον οποίο κυβερνούσε.
+        </p>
+        <p class="source-text">
+          Η Ύδρα, που δεν υπέφερε από το δεσποτισμό ούτε με την οθωμανική εξουσία και θυσίασε τα πάντα για να βοηθήσει και τους υπόλοιπους Έλληνες να ξεφύγουν από τις συμφορές αυτές, δεν μπορεί να δεχτεί τη δουλεία σαν ανταμοιβή για τις θυσίες και τους αγώνες της. Απορρίπτει όμως και την αναρχία, γιατί θεωρεί ότι καταστρέφει και την ισονομία και την αληθινή ελευθερία για την οποία αγωνίστηκε. Και δεν είναι μόνο η Ύδρα που το πιστεύει αυτό, Εξοχότατε. Ολόκληρη την ελληνική κοινωνία τάραξαν οι σύμβουλοι που με τις σκοτεινές τους πράξεις δεν αξίζουν την
+        </p>
+        <p class="source-meta">
+          Έγγραφο Υδραίων προς τον Ιωάννη Καποδίστρια – Διαμαρτυρία για τον τρόπο διακυβέρνησής του (απόδοση όπως στο φύλλο πηγών)
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 4 – Έγγραφο Υδραίων">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source4-notes">Σημειώσεις για την Πηγή 4</label>
+        <textarea id="source4-notes" class="source-notes"
+          data-source-title="Πηγή 4 – Έγγραφο Υδραίων"
+          placeholder="Τι κατηγορούν; Ποιες λέξεις δείχνουν έντονο συναίσθημα ή αγανάκτηση;"></textarea>
+      </article>
+
+      <!-- Πηγή 5 – Πηγή α του βιβλίου (Ιωάννης Κωλέττης) -->
+      <article class="source-card">
+        <h3>Πηγή 5 – Η άποψη του Ιωάννη Κωλέττη (Πηγή α σχολικού βιβλίου)</h3>
+        <p class="source-text">
+          Απομάκρυνε [ενν. ο Καποδίστριας] από τα πράγματα όλους τους αρχηγούς των Ελλήνων, όλους τους επιρροή έχοντας και όλους τους πεπαιδευμένους [...], κατεπάτησεν [...] τα ψηφίσματα της εν Άργει Εθνοσυνελεύσεως, καταφρόνησε τα δίκαια του πολίτου, κατέτρεξε την ελευθεροτυπία, σύστησε και διοργάνωσε δικαστήρια καθ’ όλην την έκτασιν εξηρτημένα από την θέλησίν του· εμψύχωσε την κακοήθεια, την επιβουλήν, την προδοσία.
+        </p>
+        <p class="source-meta">
+          Πηγή: Β. Κρεμμυδάς, <em>Ο πολιτικός Ιωάννης Κωλέττης</em>, Τυπωθήτω, Αθήνα 2000, σ. 165.
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 5 – Ιωάννης Κωλέττης">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source5-notes">Σημειώσεις για την Πηγή 5</label>
+        <textarea id="source5-notes" class="source-notes"
+          data-source-title="Πηγή 5 – Ιωάννης Κωλέττης"
+          placeholder="Ποιες συγκεκριμένες κατηγορίες διατυπώνει; Πώς παρουσιάζει τη διακυβέρνηση;"></textarea>
+      </article>
+
+      <!-- Πηγή 6 – Πηγή β του βιβλίου (Εϋνάρδος) -->
+      <article class="source-card">
+        <h3>Πηγή 6 – Η άποψη του Εϋνάρδου (Πηγή β σχολικού βιβλίου)</h3>
+        <p class="source-text">
+          Ο ενάρετος ανήρ [...] όστις εθυσίασε το παν διά την πατρίδα του, απέθανε θύμα ιδιαιτέρας εκδικήσεως [...]. Οι Έλληνες πάσης φατρίας θέλουν γνωρίσει αργότερα την αμέτρητον ζημίαν, την οποίαν υπέφερον, θέλουν ιδεί εντός ολίγου, ότι δεν υπάρχει άνθρωπος ικανός ν’ αναπληρώση την έλλειψιν του Κόμητος Καποδίστρια, και όταν εξετάσουν όλα όσα έπραξε διά την πατρίδα του, θέλουν τον αναγνωρίσει ως τον αγαθώτερον άνθρωπον.
+        </p>
+        <p class="source-meta">
+          Πηγή: <em>Ιστορία του ελληνικού έθνους</em>, Εκδοτική Αθηνών, τόμ. ΙΒ΄, σ. 562.
+        </p>
+
+        <div class="source-label">Στάση της πηγής</div>
+        <select class="source-stance" data-source-title="Πηγή 6 – Εϋνάρδος">
+          <option value="">— Επιλέξτε —</option>
+          <option value="Υπέρ">Μάλλον υπέρ του Καποδίστρια</option>
+          <option value="Κατά">Μάλλον κατά του Καποδίστρια</option>
+          <option value="Μεικτή">Μεικτή / ουδέτερη</option>
+        </select>
+
+        <label for="source6-notes">Σημειώσεις για την Πηγή 6</label>
+        <textarea id="source6-notes" class="source-notes"
+          data-source-title="Πηγή 6 – Εϋνάρδος"
+          placeholder="Πώς τον χαρακτηρίζει; Τι προβλέπει για το πώς θα τον κρίνουν οι Έλληνες;"></textarea>
+      </article>
+
+    </div>
+
+    <p class="section-note">
+      Οι σημειώσεις πηγών θα ενσωματωθούν στην εκτύπωση του φακέλου,
+      ώστε να φαίνεται πώς χρησιμοποιήθηκαν οι μαρτυρίες.
+    </p>
+
+    <div class="btn-row no-print">
+      <button class="secondary" type="button" data-prev>⟵ Προηγούμενο</button>
+      <button type="button" data-next>Φάκελος Κατηγορίας &amp; Υπεράσπισης ➜</button>
+    </div>
+  </section>
+
+  <!-- Βήμα 4 – Φάκελοι Κατηγορίας & Υπεράσπισης -->
+  <section class="card step">
+    <h2>Βήμα 4: Φάκελος Κατηγορίας &amp; Φάκελος Υπεράσπισης</h2>
+    <p>
+      Με βάση το βιβλίο και τις πηγές, συμπληρώστε συνοπτικά τον
+      <strong>φάκελο κατηγορίας</strong> και τον
+      <strong>φάκελο υπεράσπισης</strong> του Καποδίστρια.
+      Μπορείτε να δουλέψετε σε ομάδες ή όλοι μαζί στην ολομέλεια.
+    </p>
+
+    <div class="two-column">
+      <!-- Κατηγορία -->
+      <div>
+        <h3>Φάκελος Κατηγορίας</h3>
+        <p class="muted">
+          Τι κατηγορίες θα μπορούσε να διατυπώσει η αντιπολίτευση
+          (πρόκριτοι, Υδραίοι, πολιτικοί αντίπαλοι);
+        </p>
+
+        <label for="charges-main">Κύριες κατηγορίες</label>
+        <textarea id="charges-main"
+          placeholder="Π.χ. πολύ συγκεντρωτική εξουσία, παραμερισμός τοπικών προκρίτων, σύγκρουση με ναυτικές δυνάμεις κ.ά."></textarea>
+
+        <label for="charges-evidence">Κύρια τεκμήρια (γεγονότα &amp; πηγές)</label>
+        <textarea id="charges-evidence"
+          placeholder="Γράψτε συγκεκριμένα γεγονότα ή αποσπάσματα πηγών που στηρίζουν τις κατηγορίες."></textarea>
+
+        <label for="charges-notes">Σχόλια / παρατηρήσεις ομάδας Κατηγορίας</label>
+        <textarea id="charges-notes"
+          placeholder="Οποιαδήποτε επιπλέον σκέψη της ομάδας Κατηγορίας (π.χ. τι θεωρεί πιο σοβαρό, ποια είναι τα κίνητρα των αντιπάλων κτλ.)."></textarea>
+      </div>
+
+      <!-- Υπεράσπιση -->
+      <div>
+        <h3>Φάκελος Υπεράσπισης</h3>
+        <p class="muted">
+          Πώς θα υπερασπιζόταν κάποιος τον Καποδίστρια,
+          λαμβάνοντας υπόψη τις δύσκολες συνθήκες και το έργο του;
+        </p>
+
+        <label for="defense-main">Κύρια επιχειρήματα υπεράσπισης</label>
+        <textarea id="defense-main"
+          placeholder="Π.χ. προσπάθεια για συγκρότηση κράτους από το μηδέν, οργάνωση διοίκησης, εκπαίδευσης, οικονομίας κτλ."></textarea>
+
+        <label for="defense-evidence">Κύρια τεκμήρια (γεγονότα &amp; πηγές)</label>
+        <textarea id="defense-evidence"
+          placeholder="Γράψτε συγκεκριμένα έργα ή αποσπάσματα πηγών (Κασομούλης, Καΐρης, Δραγούμης, Εϋνάρδος κ.ά.) που δείχνουν θετικά στοιχεία."></textarea>
+
+        <label for="defense-notes">Σχόλια / παρατηρήσεις ομάδας Υπεράσπισης</label>
+        <textarea id="defense-notes"
+          placeholder="Πού θεωρεί η ομάδα ότι ο Καποδίστριας ήταν δικαιολογημένος; Ποιες αποφάσεις ήταν αναγκαίες;"></textarea>
+      </div>
+    </div>
+
+    <p class="section-note">
+      Μπορείτε, αν θέλετε, να χρησιμοποιήσετε αυτό το βήμα ως βάση για
+      προφορική «δίκη» στην τάξη (παρουσίαση φακέλου Κατηγορίας &amp; Υπεράσπισης).
+    </p>
+
+    <div class="btn-row no-print">
+      <button class="secondary" type="button" data-prev>⟵ Προηγούμενο</button>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="small secondary" type="button" onclick="printCaseFile()">🖨️ Εκτύπωση φακέλου υπόθεσης</button>
+        <button type="button" data-next>Πόρισμα Επιτροπής ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Βήμα 5 – Πόρισμα Επιτροπής & σύνοψη τάξης -->
+  <section class="card step">
+    <h2>Βήμα 5: Πόρισμα Επιτροπής &amp; σύνοψη τάξης</h2>
+    <p>
+      Η Επιτροπή Πορίσματος (ή η τάξη συνολικά) γράφει τη δική της
+      ιστορική κρίση για τον Ιωάννη Καποδίστρια, συνδυάζοντας
+      όσα προέκυψαν από τα προηγούμενα βήματα.
+    </p>
+
+    <label for="verdict-positives">Κύρια θετικά στοιχεία της διακυβέρνησης</label>
+    <textarea id="verdict-positives"
+      placeholder="Συνοψίστε τα σημαντικότερα θετικά (π.χ. οργάνωση κράτους, εκπαιδευτική πολιτική, διπλωματικές επιτυχίες κτλ.)."></textarea>
+
+    <label for="verdict-negatives">Κύρια αρνητικά / προβληματικά σημεία</label>
+    <textarea id="verdict-negatives"
+      placeholder="Συνοψίστε τα σημαντικότερα αρνητικά (π.χ. αυταρχισμός, σύγκρουση με τοπικές δυνάμεις, αντίδραση Ύδρας κτλ.)."></textarea>
+
+    <label for="verdict-final">Τελικό πόρισμα της Επιτροπής</label>
+    <textarea id="verdict-final"
+      placeholder="Γράψτε ένα σύντομο, ολοκληρωμένο κείμενο (10–12 σειρές περίπου) με τη συνολική σας κρίση για τον Καποδίστρια."></textarea>
+
+    <label for="class-position">Τελική θέση της τάξης (προαιρετικά)</label>
+    <textarea id="class-position"
+      placeholder="Π.χ. ποσοστό / εντύπωση: πόσοι/ες τον βλέπουν περισσότερο ως «σωτήρα», πόσοι/ες ως «αυταρχικό», πόσοι/ες με πιο ισορροπημένη άποψη."></textarea>
+
+    <p class="section-note">
+      Η εκτύπωση στο κουμπί που ακολουθεί θα περιλαμβάνει μόνο
+      το τελικό πόρισμα και τη σύνοψη της τάξης, ώστε να μπορεί να
+      αρχειοθετηθεί ως «απόφαση» της Επιτροπής.
+    </p>
+
+    <div class="btn-row no-print">
+      <button class="secondary" type="button" data-prev>⟵ Προηγούμενο</button>
+      <button class="small" type="button" onclick="printFinalReport()">🖨️ Εκτύπωση τελικού πορίσματος</button>
+    </div>
+  </section>
+</main>
+
+<footer class="no-print">
+  ✨✍️ Δημιουργία: Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικών-Θεατρολόγος, Με την Επιφύλαξη Παντός Δικαιώματος ✍️✨
+</footer>
+
+<!-- Περιοχή καθαρής εκτύπωσης -->
+<div id="print-summary"></div>
+
+<script>
+  // --- Βοηθητικές συναρτήσεις για απόδραση HTML & format ---
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatTextArea(id) {
+    const el = document.getElementById(id);
+    if (!el) return "";
+    const value = el.value.trim();
+    if (!value) return "";
+    return escapeHtml(value).replace(/\n/g, "<br>");
+  }
+
+  // --- Πλοήγηση βημάτων ---
+  document.addEventListener("DOMContentLoaded", () => {
+    const steps = Array.from(document.querySelectorAll(".step"));
+    const stepIndicator = document.getElementById("stepIndicator");
+    let currentStep = 0;
+
+    function buildStepDots() {
+      stepIndicator.innerHTML = "";
+      steps.forEach((_, idx) => {
+        const dot = document.createElement("div");
+        dot.className = "step-dot" + (idx === 0 ? " active" : "");
+        stepIndicator.appendChild(dot);
+      });
+    }
+
+    function updateStepDots() {
+      const dots = stepIndicator.querySelectorAll(".step-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === currentStep);
+      });
+    }
+
+    function showStep(index) {
+      if (index < 0 || index >= steps.length) return;
+      steps.forEach((step, i) => {
+        step.classList.toggle("active", i === index);
+      });
+      currentStep = index;
+      updateStepDots();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (currentStep < steps.length - 1) {
+          showStep(currentStep + 1);
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-prev]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (currentStep > 0) {
+          showStep(currentStep - 1);
+        }
+      });
+    });
+
+    buildStepDots();
+    showStep(0);
+  });
+
+  // --- Εκτύπωση: Φάκελος υπόθεσης (Βήματα 1–4) ---
+  function printCaseFile() {
+    const container = document.getElementById("print-summary");
+    if (!container) return;
+
+    let html = "";
+    html += "<h1>Φάκελος Υπόθεσης – Ιωάννης Καποδίστριας</h1>";
+    html += "<p><strong>Ενότητα 17 – Ιστορία Γ’ Γυμνασίου</strong></p>";
+
+    // Α. Αρχική εικόνα
+    const initial = formatTextArea("initial-notes");
+    if (initial) {
+      html += "<h2>Α. Αρχική εικόνα μαθητή/τριας ή τάξης</h2>";
+      html += "<p>" + initial + "</p>";
+    }
+
+    // Β. Χρονολόγιο & προβλήματα
+    const timeline = formatTextArea("timeline-notes");
+    const problems = formatTextArea("problems-notes");
+    if (timeline || problems) {
+      html += "<h2>Β. Χρονολόγιο &amp; βασικά προβλήματα</h2>";
+      if (timeline) {
+        html += "<h3>Σύντομο χρονολόγιο 1828–1831</h3>";
+        html += "<p>" + timeline + "</p>";
+      }
+      if (problems) {
+        html += "<h3>Βασικά προβλήματα της χώρας</h3>";
+        html += "<p>" + problems + "</p>";
+      }
+    }
+
+    // Γ. Σημειώσεις από τις πηγές
+    const sourceAreas = document.querySelectorAll(".source-notes");
+    const sourceBlocks = [];
+    sourceAreas.forEach((area) => {
+      const raw = (area.value || "").trim();
+      if (!raw) return;
+      const title = area.dataset.sourceTitle || "Πηγή";
+      const parent = area.closest(".source-card");
+      let stanceText = "";
+      if (parent) {
+        const stanceSel = parent.querySelector(".source-stance");
+        if (stanceSel && stanceSel.value) {
+          stanceText = stanceSel.value;
+        }
+      }
+      sourceBlocks.push({
+        title,
+        stance: stanceText,
+        text: escapeHtml(raw).replace(/\n/g, "<br>")
+      });
+    });
+
+    if (sourceBlocks.length > 0) {
+      html += "<h2>Γ. Πηγές &amp; μαρτυρίες – σημειώσεις</h2>";
+      sourceBlocks.forEach((src, idx) => {
+        html += `<h3>${idx + 1}. ${src.title}</h3>`;
+        if (src.stance) {
+          html += `<p><strong>Εκτίμηση στάσης:</strong> ${escapeHtml(src.stance)}</p>`;
+        }
+        html += `<p>${src.text}</p>`;
+      });
+    }
+
+    // Δ. Φάκελος Κατηγορίας
+    const cMain = formatTextArea("charges-main");
+    const cEv = formatTextArea("charges-evidence");
+    const cNotes = formatTextArea("charges-notes");
+    if (cMain || cEv || cNotes) {
+      html += "<h2>Δ. Φάκελος Κατηγορίας</h2>";
+      if (cMain) {
+        html += "<h3>Κύριες κατηγορίες</h3><p>" + cMain + "</p>";
+      }
+      if (cEv) {
+        html += "<h3>Κύρια τεκμήρια</h3><p>" + cEv + "</p>";
+      }
+      if (cNotes) {
+        html += "<h3>Σχόλια/παρατηρήσεις ομάδας Κατηγορίας</h3><p>" + cNotes + "</p>";
+      }
+    }
+
+    // Ε. Φάκελος Υπεράσπισης
+    const dMain = formatTextArea("defense-main");
+    const dEv = formatTextArea("defense-evidence");
+    const dNotes = formatTextArea("defense-notes");
+    if (dMain || dEv || dNotes) {
+      html += "<h2>Ε. Φάκελος Υπεράσπισης</h2>";
+      if (dMain) {
+        html += "<h3>Κύρια επιχειρήματα υπεράσπισης</h3><p>" + dMain + "</p>";
+      }
+      if (dEv) {
+        html += "<h3>Κύρια τεκμήρια</h3><p>" + dEv + "</p>";
+      }
+      if (dNotes) {
+        html += "<h3>Σχόλια/παρατηρήσεις ομάδας Υπεράσπισης</h3><p>" + dNotes + "</p>";
+      }
+    }
+
+    if (!html) {
+      html = "<p>Δεν έχουν καταγραφεί ακόμη στοιχεία για τον φάκελο.</p>";
+    }
+
+    container.innerHTML = html;
+    window.print();
+  }
+
+  // --- Εκτύπωση: Τελικό πόρισμα (Βήμα 5) ---
+  function printFinalReport() {
+    const container = document.getElementById("print-summary");
+    if (!container) return;
+
+    let html = "";
+    html += "<h1>Πόρισμα Επιτροπής – Ιωάννης Καποδίστριας</h1>";
+    html += "<p><strong>Ενότητα 17 – Ιστορία Γ’ Γυμνασίου</strong></p>";
+
+    const pos = formatTextArea("verdict-positives");
+    const neg = formatTextArea("verdict-negatives");
+    const fin = formatTextArea("verdict-final");
+    const cls = formatTextArea("class-position");
+
+    if (pos) {
+      html += "<h2>Θετικά στοιχεία διακυβέρνησης</h2><p>" + pos + "</p>";
+    }
+    if (neg) {
+      html += "<h2>Αρνητικά / προβληματικά σημεία</h2><p>" + neg + "</p>";
+    }
+    if (fin) {
+      html += "<h2>Τελικό πόρισμα Επιτροπής</h2><p>" + fin + "</p>";
+    }
+    if (cls) {
+      html += "<h2>Τελική θέση / εντύπωση της τάξης</h2><p>" + cls + "</p>";
+    }
+
+    if (!pos && !neg && !fin && !cls) {
+      html += "<p>Δεν έχει συμπληρωθεί ακόμη το τελικό πόρισμα.</p>";
+    }
+
+    container.innerHTML = html;
+    window.print();
+  }
+</script>
+</body>
+</html>
